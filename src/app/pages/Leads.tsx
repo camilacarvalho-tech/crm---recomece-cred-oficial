@@ -12,24 +12,26 @@ interface Lead {
   cpf?: string;
 }
 
-export function Leads() {
+export default function Leads() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
 
-  // 🔥 BUSCAR LEADS DA API
   const carregarLeads = async () => {
     try {
       const res = await fetch("https://backend-recomece-api-1.onrender.com/leads");
+
+      if (!res.ok) throw new Error("Erro na API");
+
       const data = await res.json();
 
       const leadsFormatados = data.map((item: any) => ({
-        id: item.id?.toString(),
-        nome: item.nome,
+        id: item.id?.toString() || Math.random().toString(),
+        nome: item.nome || "Sem nome",
         telefone: item.telefone || "(14) 99999-9999",
         email: item.email || "cliente@email.com",
-        banco: item.banco,
-        valor: item.valor,
-        score: item.score,
+        banco: item.banco || "Não informado",
+        valor: item.valor || 0,
+        score: item.score || "PENDENTE",
         cpf: item.cpf
       }));
 
@@ -43,9 +45,9 @@ export function Leads() {
     carregarLeads();
   }, []);
 
-  // 🔥 BOTÃO WHATSAPP
   const chamarWhatsApp = (lead: Lead) => {
     const mensagem = `Olá ${lead.nome}, vi sua simulação de R$ ${lead.valor} pelo ${lead.banco}. Vamos finalizar?`;
+
     window.open(
       `https://wa.me/5514991846966?text=${encodeURIComponent(mensagem)}`,
       "_blank"

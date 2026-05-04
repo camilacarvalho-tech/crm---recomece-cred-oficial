@@ -12,38 +12,35 @@ interface Lead {
   cpf?: string;
 }
 
-export default function Clientes() {
+function Clientes() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState("");
 
-  // 🔥 BUSCAR LEADS DA API
   const carregarLeads = async () => {
     try {
       setLoading(true);
 
       const res = await fetch("https://backend-recomece-api-1.onrender.com/leads");
 
-      if (!res.ok) {
-        throw new Error("Erro ao buscar API");
-      }
+      if (!res.ok) throw new Error("Erro ao buscar API");
 
       const data = await res.json();
 
-      const formatados = data.map((item: any) => ({
+      const formatados: Lead[] = data.map((item: any) => ({
         id: item.id?.toString() || Math.random().toString(),
         nome: item.nome || "Sem nome",
         telefone: item.telefone || "(14) 99999-9999",
         email: item.email || "cliente@email.com",
         banco: item.banco || "Não informado",
-        valor: item.valor || 0,
+        valor: Number(item.valor) || 0,
         score: item.score || "PENDENTE",
-        cpf: item.cpf
+        cpf: item.cpf,
       }));
 
       setLeads(formatados);
     } catch (err) {
-      console.error("Erro ao buscar leads:", err);
+      console.error(err);
       setErro("Erro ao carregar leads");
     } finally {
       setLoading(false);
@@ -54,7 +51,6 @@ export default function Clientes() {
     carregarLeads();
   }, []);
 
-  // 🔥 WHATSAPP FUNCIONANDO
   const chamarWhatsApp = (lead: Lead) => {
     const mensagem = `Olá ${lead.nome}, vi sua simulação de R$ ${lead.valor} pelo ${lead.banco}. Vamos finalizar?`;
 
@@ -64,22 +60,12 @@ export default function Clientes() {
     );
   };
 
-  // 🔄 LOADING
   if (loading) {
-    return (
-      <div className="p-6 text-white">
-        <h1 className="text-2xl">Carregando leads...</h1>
-      </div>
-    );
+    return <div className="p-6 text-white">Carregando leads...</div>;
   }
 
-  // ❌ ERRO
   if (erro) {
-    return (
-      <div className="p-6 text-red-400">
-        <h1>{erro}</h1>
-      </div>
-    );
+    return <div className="p-6 text-red-400">{erro}</div>;
   }
 
   return (
@@ -134,3 +120,5 @@ export default function Clientes() {
     </div>
   );
 }
+
+export default Clientes;
